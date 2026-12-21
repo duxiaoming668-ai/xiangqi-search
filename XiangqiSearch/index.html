@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>中国象棋 · 本地对弈</title>
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/feedback.css">
+</head>
+<body>
+  <div class="layout">
+    <header>
+      <h1><span class="seal" aria-hidden="true">弈</span>中国象棋</h1>
+      <nav>
+        <button id="sound" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5z M16 9l6 6m0-6-6 6"/></svg><span>音效开</span></button>
+        <button id="help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>对弈指南</button>
+        <button id="fullscreen" aria-label="全屏" title="全屏"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4m11-5v5h5m0 6h-5v5m-6 0v-5H4"/></svg></button>
+      </nav>
+    </header>
+    <main>
+      <section class="frame" aria-label="中国象棋棋盘">
+        <div id="board">
+          <svg id="lines" aria-hidden="true" viewBox="0 0 960 1060"><!--grid--></svg>
+          <div class="river" aria-hidden="true"><span>楚河</span><span>汉界</span></div>
+          <div id="points"></div>
+          <div id="effects" aria-hidden="true"></div>
+          <div id="announcement" role="status" class="sr-only"></div>
+        </div>
+      </section>
+      <aside>
+        <section class="card controls">
+          <div class="status" aria-live="polite">
+            <div class="badge" id="badge">帅</div>
+            <div><h2 id="turn">红方走棋</h2><p id="detail"></p></div>
+          </div>
+          <div class="settings">
+            <div class="segmented" aria-label="对弈模式" role="group">
+              <button id="computer" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M10 3h2M6 7h12q2 0 2 2v9q0 2-2 2H6q-2 0-2-2V9q0-2 2-2z M2 12v4m20-4v4M9 12v2m6-2v2M10 17h4"/></svg>人机对弈</button>
+              <button id="local" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M12 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0zM16 4a3.5 3.5 0 0 1 0 7m2 4q4 1 4 6"/></svg>双人对弈</button>
+            </div>
+            <div class="level" id="level">
+              <span>电脑难度</span>
+              <div id="levels" aria-label="电脑难度" role="group">
+                <button id="level2" data-level="2" aria-pressed="false">入门</button>
+                <button id="level3" data-level="3" aria-pressed="true">标准</button>
+                <button id="level4" data-level="4" aria-pressed="false">挑战</button>
+              </div>
+            </div>
+            <p id="strategy"></p>
+            <div id="twoInfo" hidden>同屏轮流落子，红方先行</div>
+            <div class="actions">
+              <button id="undo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg>悔棋</button>
+              <button id="hint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17h6c0-3 4-4 4-8A7 7 0 0 0 5 9c0 4 4 5 4 8z M10 21h4"/></svg>提示</button>
+              <button id="flip"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a9 9 0 0 1 16-3l2 3m0-6v6h-6m6 6a9 9 0 0 1-16 3l-2-3m0 6v-6h6"/></svg>翻转</button>
+            </div>
+            <button class="primary" id="restart"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>重新开局</button>
+          </div>
+        </section>
+        <section class="card records">
+          <div class="tabs">
+            <button id="logTab" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13q2 0 2 2v10M4 3q-2 0-2 2v3h4M4 3q2 0 2 2v13q0 3 3 3h9q4 0 4-6H12q0 6-3 6M10 7h5m-5 4h4"/></svg>走棋记录</button>
+            <button id="analysisTab" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></svg>搜索分析</button>
+          </div>
+          <div id="logPanel">
+            <div id="captures" hidden></div>
+            <div id="log">
+            <div class="empty" id="empty">
+              <svg viewBox="0 0 124 68" aria-hidden="true">
+                <g stroke="currentColor" stroke-width="1.5" fill="#f5eddc">
+                  <path d="M7 58h110M24 63h55m6 0h8" opacity=".6"/>
+                  <g transform="translate(80 40) rotate(-10)">
+                    <ellipse cy="7" rx="23" ry="12"/><path d="M-23 0v7m46 0v7"/>
+                    <ellipse rx="23" ry="12"/><ellipse rx="18" ry="9"/>
+                    <text transform="scale(1 .52)" y="6">卒</text>
+                  </g>
+                  <g transform="translate(47 31) rotate(-23)">
+                    <ellipse cx="-4" cy="4" rx="22" ry="24"/>
+                    <ellipse rx="22" ry="24"/><ellipse rx="18" ry="20"/>
+                    <text y="9">兵</text>
+                  </g>
+                </g>
+              </svg>
+              <span>落子后将显示棋谱</span>
+            </div>
+            <ol id="moves"></ol>
+            </div>
+          </div>
+          <div id="analysis" hidden>
+            <div class="statsHead"><b id="analysisTitle">当前局面</b><span id="depthLabel"></span></div>
+            <div id="results"></div>
+            <button id="compare"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V9"/></svg>对比剪枝前后</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="confirm">
+    <h2 id="question"></h2>
+    <p>本局的走棋记录将被清空。</p>
+    <form method="dialog"><button value="cancel">取消</button><button value="yes" class="primary">确定</button></form>
+  </dialog>
+  <dialog id="guide">
+    <div class="dialogHead"><h2>对弈指南</h2><button id="close" aria-label="关闭"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <h3>落子与胜负</h3>
+    <p>红方先行。点击己方棋子，再点圆点移动或点标记的敌子吃子。再次点击取消选择。走完不能让己方将帅受攻，也不能让将帅直接照面。</p>
+    <p>被将军又无解为将死，未被将军但无棋可走为困毙，两者都判负。同一布局且同一方走棋第三次出现时，本项目简化判和。</p>
+    <h3>七种棋子</h3>
+    <p>将帅在九宫内直走一格，士仕在九宫内斜走一格。象相走田，不越河，田心有子不能走。马走日，先直走一格处有子会蹩马腿。</p>
+    <p>车沿直线走，不能越子。炮移动同车，吃子必须隔一个炮架。兵卒每次前进一步，过河后也可平移一步，不能后退。</p>
+    <h3>对局工具</h3>
+    <p>人机模式下你执红，悔棋退到上一次你落子之前。双人模式每次退一步。翻转只改变视角。提示会标出建议走法，需自行落子。</p>
+    <p>吃子时，落点会显示吃掉的棋子。走棋记录按红黑双方分别统计战果，并在具体着法下标注吃子和将军。悔棋会一并撤销这些记录。</p>
+    <h3>电脑难度</h3>
+    <p><b>入门</b>　一步贪心，优先考虑当前收益。<br><b>标准</b>　两层 Minimax，权衡对手的回击与出子。<br><b>挑战</b>　迭代加深与 Alpha-Beta 剪枝，在搜索边界继续推演吃子和应将。完成的深度会随局面和设备变化。</p>
+    <p>人机对弈的提示使用当前难度，双人对弈使用标准策略。切换难度可保留棋局。</p>
+    <h3>搜索分析</h3>
+    <p>每层代表一方走一步。红方取最大值，黑方取最小值。评分正数利红、负数利黑。对局中可查看实际使用的策略、深度和耗时。</p>
+    <p>“对比剪枝前后”是独立的教学实验，固定使用基础估值和 3 层搜索，建议可能与实战不同。两次计算只切换剪枝开关。节点包括根节点，截断次数只统计实际跳过分支的情况。</p>
+  </dialog>
+<script>
+  // 浏览器只负责转发操作、应用 Python 返回的界面更新和调用设备接口。
+  const byId = id => document.getElementById(id);
+  let token = '', updating = false, task, timer, audioTimer, bannerTimer, ready = 0;
+  const sounds = Array.from({length:4}, (_, i) => new Audio('/sound/' + i));
+  function playAudio(i) {
+    if (byId('sound').ariaPressed === 'true') {
+      sounds[i].currentTime = 0;
+      sounds[i].play().catch(() => {});
+    }
+  }
+  function notify(text) {
+    clearTimeout(bannerTimer);
+    byId('toast').textContent = text;
+    byId('toast').hidden = !text;
+    bannerTimer = setTimeout(() => byId('toast').hidden = true, 2300);
+  }
+  function applyView(data) {
+    token = data.state;
+    const layer = byId('effects'), fx = data.fx;
+    clearTimeout(audioTimer);
+    clearTimeout(timer);
+    layer.replaceChildren();
+    byId('announcement').textContent = '';
+    if (fx) {
+      byId('board').style.cssText = layer.style.cssText = fx.css;
+      layer.dataset.side = fx.side;
+      layer.dataset.capture = fx.capture;
+      layer.innerHTML = fx.html;
+      byId('announcement').textContent = fx.announcement;
+      audioTimer = setTimeout(() => playAudio(fx.audio), fx.travel);
+      timer = setTimeout(() => layer.replaceChildren(), fx.travel + 1650);
+      ready = performance.now() + fx.pause;
+    }
+    for (const [id, html] of Object.entries(data.html)) byId(id).innerHTML = html;
+    for (const [id, flag] of Object.entries(data.hidden)) byId(id).hidden = flag;
+    for (const [id, flag] of Object.entries(data.disabled)) byId(id).disabled = flag;
+    for (const [id, flag] of Object.entries(data.pressed)) byId(id).ariaPressed = flag;
+    for (const [sel, [cls, flag]] of Object.entries(data.classes))
+      document.querySelector(sel).classList.toggle(cls, flag);
+    byId('log').scrollTop = byId('log').scrollHeight;
+    notify(data.message);
+    if (data.next) send('continue');
+  }
+  async function send(action, confirmed = false) {
+    if (updating) return;
+    updating = action !== 'continue';
+    task?.abort();
+    const current = task = new AbortController();
+    try {
+      const response = await fetch('/game', {
+        method:'POST', signal:current.signal, headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action, confirmed, state:token, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches})
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (action === 'continue' && data.fx && ready > performance.now())
+        await new Promise(resolve => setTimeout(resolve, ready - performance.now()));
+      if (task !== current) return;
+      updating = false;
+      if (data.question) {
+        const dialog = byId('confirm');
+        byId('question').textContent = data.question;
+        dialog.returnValue = '';
+        dialog.onclose = () => dialog.returnValue === 'yes' ? send(action, true) : send('continue');
+        dialog.showModal();
+      } else applyView(data);
+    } catch {
+      if (task === current) {
+        updating = false;
+        notify('连接失败，请运行 main.py 并使用自动打开的页面');
+      }
+    }
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.closest('dialog')) return;
+    if (button.closest('header') || button.closest('.tabs')) return;
+    send(button.dataset.square === undefined ? button.id : Number(button.dataset.square));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) send('escape');
+  });
+  for (const tab of ['logTab','analysisTab']) byId(tab).onclick = () => {
+    const stats = tab === 'analysisTab';
+    byId('logPanel').hidden = stats;
+    byId('analysis').hidden = !stats;
+    byId('logTab').ariaPressed = !stats;
+    byId('analysisTab').ariaPressed = stats;
+    byId('log').scrollTop = byId('log').scrollHeight;
+  };
+  byId('help').onclick = () => byId('guide').showModal();
+  byId('close').onclick = () => byId('guide').close();
+  byId('sound').onclick = function() {
+    const enabled = this.ariaPressed !== 'true';
+    this.ariaPressed = enabled;
+    this.querySelector('span').textContent = enabled ? '音效开' : '音效关';
+    playAudio(0);
+  };
+  byId('fullscreen').hidden = !document.fullscreenEnabled;
+  byId('fullscreen').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { notify('当前窗口无法切换全屏'); }
+  };
+  document.onfullscreenchange = () => {
+    const title = document.fullscreenElement ? '退出全屏' : '全屏';
+    byId('fullscreen').title = title;
+    byId('fullscreen').setAttribute('aria-label', title);
+  };
+  send('start');
+</script>
+
+</body>
+</html>
